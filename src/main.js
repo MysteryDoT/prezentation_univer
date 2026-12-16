@@ -5,6 +5,7 @@ import './theme/theme.css';
 import './styles/base.css';
 import './styles/layouts.css';
 import './styles/a11y.css';
+import './styles/sign.css';
 import './styles/ui.css';
 import './styles/home.css';
 import './styles/editor.css';

@@ -18,6 +18,7 @@ import brand from './theme/brand.json';
 import { parseFrontMatter } from './frontmatter.js';
 import { applyBrand, createBrandPlugin, fitSlide } from './brand-plugin.js';
 import { applyPrefs, initDeckA11y, loadPrefs } from './a11y-panel.js';
+import { SCROLL_WIDTH, initSignPanel } from './sign/panel.js';
 import { assetUrls, getDeck } from './store.js';
 
 const params = new URLSearchParams(location.search);
@@ -39,7 +40,7 @@ const baseConfig = () => ({
 export function resolvePaths(md, resolve) {
   return md
     .replace(/(!\[[^\]]*\]\()([^)\s]+)/g, (m, pre, src) => pre + resolve(src))
-    .replace(/(\s(?:src|poster)=")([^"]+)/g, (m, pre, src) => pre + resolve(src));
+    .replace(/(\s(?:src|poster|data-sign-video)=")([^"]+)/g, (m, pre, src) => pre + resolve(src));
 }
 
 const isAbsolute = (src) => /^(https?:|data:|blob:|\/|#)/.test(src);
@@ -115,11 +116,15 @@ export async function renderDeck(id, { onError }) {
   document.title = `${meta.title || 'Презентація'} — ${brand.meta.shortName}`;
 
   const printing = /print-pdf/.test(location.search);
+  const sign = printing
+    ? null
+    : initSignPanel({ getDeck: () => Reveal, onClose: () => a11y.setSign(false) });
   const a11y = printing
     ? null
     : initDeckA11y({
         getDeck: () => Reveal,
         onChange(p) {
+          sign.setEnabled(p.sign);
           Reveal.configure({ transition: p.reducedMotion ? 'none' : 'slide' });
           requestAnimationFrame(() => {
             Reveal.layout();
@@ -146,7 +151,7 @@ export async function renderDeck(id, { onError }) {
     controls: true,
     progress: true,
     transition: prefs.reducedMotion ? 'none' : 'slide',
-    scrollActivationWidth: 600,
+    scrollActivationWidth: SCROLL_WIDTH,
     ...(params.get('view') === 'scroll' ? { view: 'scroll' } : {}),
     // Плагіни доступності — після brand-plugin, щоб використати вже готові підписи слайдів:
     //  - reveal-a11y (Marcy Sutton): «Перейти до змісту» і кнопка «Зміст слайдів»;
@@ -179,7 +184,11 @@ export async function renderDeck(id, { onError }) {
 
   localizeControls(revealEl);
   fitSlide(Reveal.getCurrentSlide());
-  Reveal.on('slidechanged', (e) => fitSlide(e.currentSlide));
+  Reveal.on('slidechanged', (e) => {
+    fitSlide(e.currentSlide);
+    sign?.showSlide(e.currentSlide);
+  });
+  sign?.setEnabled(prefs.sign);
   document.documentElement.dataset.deckReady = 'true';
   window.deck = Reveal; // для автоматизованих тестів (npm run audit / npm run pdf)
 }

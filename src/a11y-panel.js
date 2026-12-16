@@ -9,6 +9,7 @@ export const defaultPrefs = () => ({
   scale: 1,
   readable: false,
   reducedMotion: media('(prefers-reduced-motion: reduce)'),
+  sign: false,
 });
 
 export function loadPrefs() {
@@ -102,9 +103,15 @@ export function initDeckA11y({ getDeck, onChange }) {
     if (message) status.textContent = message;
     onChange?.(prefs);
   };
+  let sync = () => {};
 
   return {
     prefs,
+    /** Вмикає або вимикає вікно жестової мови (src/sign/panel.js). */
+    setSign(on) {
+      update({ sign: on }, on ? 'Жестову мову увімкнено' : 'Жестову мову вимкнено');
+      sync();
+    },
     /** Викликати після Reveal.initialize: додає наші розділи в панель плагіна. */
     extendMenu() {
       const menu = document.getElementById(MENU_ID);
@@ -132,6 +139,13 @@ export function initDeckA11y({ getDeck, onChange }) {
             .join('')}
         </div>
         <div class="${P}-menu-row">
+          <span class="${P}-menu-label" id="univer-a11y-sign-label">Жестова мова</span>
+          <button type="button" role="switch" aria-checked="false" aria-labelledby="univer-a11y-sign-label"
+            class="${P}-menu-switch" data-univer="sign">
+            <span class="${P}-menu-switch-track" aria-hidden="true"><span class="${P}-menu-switch-thumb" aria-hidden="true"></span></span>
+          </button>
+        </div>
+        <div class="${P}-menu-row">
           <span class="${P}-menu-label" id="univer-a11y-motion-label">Вимкнути анімації</span>
           <button type="button" role="switch" aria-checked="false" aria-labelledby="univer-a11y-motion-label"
             class="${P}-menu-switch" data-univer="motion">
@@ -144,15 +158,18 @@ export function initDeckA11y({ getDeck, onChange }) {
       body.prepend(section);
 
       const motion = section.querySelector('[data-univer="motion"]');
-      const sync = () => {
+      const signSwitch = section.querySelector('[data-univer="sign"]');
+      sync = () => {
         section.querySelectorAll('input[name="univer-a11y-theme"]').forEach((i) => (i.checked = i.value === prefs.theme));
         motion.setAttribute('aria-checked', String(prefs.reducedMotion));
+        signSwitch.setAttribute('aria-checked', String(prefs.sign));
       };
       section.addEventListener('change', (e) => {
         if (e.target.name === 'univer-a11y-theme') {
           update({ theme: e.target.value }, `Тема: ${e.target.parentElement.textContent.trim()}`);
         }
       });
+      signSwitch.addEventListener('click', () => this.setSign(!prefs.sign));
       motion.addEventListener('click', () => {
         update({ reducedMotion: !prefs.reducedMotion }, prefs.reducedMotion ? 'Анімації увімкнено' : 'Анімації вимкнено');
         sync();

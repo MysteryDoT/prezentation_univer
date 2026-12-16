@@ -1,0 +1,123 @@
+/* --- Вікно «Жестова мова» (src/sign/panel.js) --- */
+html { --sign-width: 236px; }
+html.sign-large { --sign-width: 380px; }
+
+.sign {
+  position: fixed;
+  right: 12px;
+  bottom: 84px; /* над стрілками та номером слайда */
+  z-index: 39;
+  box-sizing: border-box;
+  width: var(--sign-width);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 160px);
+  overflow: auto;
+  padding: 8px 10px;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  border: 2px solid var(--brand-heading);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
+  font: 400 15px/1.35 var(--font-body);
+}
+html.sign-left .sign { right: auto; left: 12px; }
+
+/* Вікно ніколи не закриває слайд: слайд звужується, а вікно стоїть поруч… */
+@media (min-width: 900px), (max-height: 500px) {
+  html.sign-on .reveal-viewport:not(.reveal-scroll) > .reveal { width: calc(100% - var(--sign-width) - 24px); }
+  html.sign-on.sign-left .reveal-viewport:not(.reveal-scroll) > .reveal { margin-left: calc(var(--sign-width) + 24px); }
+  .sign { bottom: 12px; max-height: calc(100vh - 84px); }
+}
+
+.sign [hidden],
+.sign[hidden] { display: none !important; }
+.sign p { margin: 0; text-align: center; }
+
+.sign-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.sign-head h2 {
+  flex: 1;
+  margin: 0;
+  font: 700 15px/1.2 var(--font-heading);
+  color: var(--brand-heading);
+}
+.sign button,
+.sign select {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 2px solid var(--brand-heading);
+  border-radius: 6px;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font: 600 14px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.sign-head button { width: 32px; padding: 0; flex: none; }
+.sign button[aria-pressed='true'] { background: var(--brand-primary); color: var(--brand-on-primary); }
+.sign button:disabled { cursor: not-allowed; border-style: dashed; }
+
+.sign-video { display: block; width: 100%; border-radius: 6px; background: #000; }
+/* Рисунки чорно-білі, тож тло світле в усіх темах */
+.sign-stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-height: 42vh;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  color: #1a1a1a;
+}
+.sign-hand { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.sign .sign-empty { padding: 12px; }
+.sign-word {
+  min-height: 1.4em;
+  margin-top: 6px !important;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+.sign-word mark { background: var(--brand-primary); color: var(--brand-on-primary); border-radius: 3px; }
+.sign-status { min-height: 1.35em; font-size: 14px; }
+.sign-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.sign-controls > * { flex: 1 1 auto; }
+.sign-credit { margin-top: 6px !important; font-size: 12px; }
+.sign-credit a { color: var(--brand-link); }
+
+/* …а на вузькому екрані — смугою під слайдом (--sign-height вимірює panel.js) */
+@media (max-width: 899.98px) and (min-height: 500.02px) {
+  html.sign-on .reveal-viewport:not(.reveal-scroll) > .reveal { height: calc(100% - var(--sign-height, 190px) - 16px); }
+  html.sign-on .reveal-viewport.reveal-scroll { height: calc(100vh - var(--sign-height, 190px) - 16px); }
+  html .sign,
+  html.sign-left .sign {
+    --sign-hand: 124px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-width: 720px;
+    max-height: 60vh;
+    margin: 0 auto;
+    padding: 6px 10px;
+  }
+  html.sign-large .sign { --sign-hand: 210px; }
+  .sign-head { margin-bottom: 4px; }
+  .sign [data-sign='side'] { display: none; }
+  .sign-video { width: auto; max-width: 100%; height: var(--sign-hand); margin: 0 auto; }
+  .sign-letters { display: grid; grid-template-columns: var(--sign-hand) 1fr; column-gap: 12px; align-content: center; }
+  .sign-stage { grid-row: 1 / span 4; width: var(--sign-hand); height: var(--sign-hand); align-self: center; }
+  .sign-word { margin-top: 0 !important; align-self: end; }
+  .sign-controls { align-self: start; }
+  .sign-credit { margin-top: 4px !important; }
+  .sign .sign-empty { font-size: 13px; padding: 4px; }
+}
+
+/* Телефон горизонтально: низьке вікно */
+@media (max-height: 500px) {
+  html { --sign-width: 210px; }
+  html.sign-large { --sign-width: 270px; }
+  .sign-stage { max-height: 26vh; }
+  .sign-status { display: none; }
+}
